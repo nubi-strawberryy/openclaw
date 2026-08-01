@@ -1,6 +1,6 @@
 ---
 name: skill-creator
-description: "Create, edit, audit, tidy, validate, or restructure AgentSkills and SKILL.md files."
+description: "Create, edit, audit, tidy, validate, or restructure AgentSkills and SKILL.md files. Use when building or improving a reusable workflow or reviewing its triggers and packaging."
 ---
 
 # Skill Creator
@@ -15,8 +15,8 @@ Skills are compact triggerable workflows. Metadata is always visible; body loads
 - Keep `SKILL.md` lean; Codex is already capable.
 - Put only trigger-critical facts in frontmatter `description`.
 - Quote frontmatter `description`.
-- Frontmatter needs `name` + `description`; local OpenClaw skills may also use `metadata`, `homepage`, `allowed-tools`, `user-invocable`, `license`.
-- Prefer noun-phrase descriptions; short generic trigger phrase, not full workflow.
+- Frontmatter needs `name` + `description`; local OpenClaw skills may also use `metadata`, `homepage`, `allowed-tools`, `user-invocable`, `license`, and `compatibility`.
+- Use a short description that says what the skill does and when it applies; include realistic trigger wording, not the full workflow.
 - Move long examples/docs to `references/`; scripts to `scripts/`; templates/media to `assets/`.
 - No extra README/changelog/setup docs inside a skill unless they are actual task references.
 - Validate YAML frontmatter after edits.
@@ -63,6 +63,8 @@ Use for PDF manipulation. Prefer deterministic scripts for page edits.
 6. Replace tables with bullets unless a table is clearly needed.
 7. Relax prose; fragments ok.
 8. Validate frontmatter and run any script tests touched.
+
+Before drafting, identify 2–3 concrete use cases, likely trigger phrases, required tools/dependencies, success criteria, and failure modes. After drafting, test obvious requests, paraphrases, unrelated negatives, valid functional cases, and edge/error cases. Structural validation cannot prove model triggering, token usage, or live-service success; record those separately when they matter. Iterate on one difficult task before broadening coverage.
 
 ## Validation
 

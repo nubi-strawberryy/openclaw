@@ -111,6 +111,74 @@ metadata: |
         self.assertFalse(valid)
         self.assertEqual(message, "Description must not be empty")
 
+    def test_emits_advisory_trigger_and_structure_warnings(self):
+        skill_dir = self.temp_dir / "warning-skill"
+        skill_dir.mkdir(parents=True, exist_ok=True)
+        content = "---\nname: warning-skill\ndescription: A short helper\n---\n# Skill\n"
+        (skill_dir / "SKILL.md").write_text(content, encoding="utf-8")
+
+        valid, message = quick_validate.validate_skill(skill_dir)
+        warnings = quick_validate.collect_warnings(skill_dir)
+
+        self.assertTrue(valid, message)
+        self.assertIn("trigger conditions", message)
+        self.assertTrue(any("concrete example" in warning for warning in warnings))
+
+    def test_rejects_angle_brackets_anywhere_in_frontmatter(self):
+        skill_dir = self.temp_dir / "angle-bracket-skill"
+        skill_dir.mkdir(parents=True, exist_ok=True)
+        content = "---\nname: angle-bracket-skill\ndescription: valid description\nmetadata: <unsafe>\n---\n# Skill\n"
+        (skill_dir / "SKILL.md").write_text(content, encoding="utf-8")
+
+        valid, message = quick_validate.validate_skill(skill_dir)
+
+        self.assertFalse(valid)
+        self.assertEqual(message, "Frontmatter cannot contain angle brackets (< or >)")
+
+    def test_rejects_reserved_skill_name(self):
+        skill_dir = self.temp_dir / "reserved-skill"
+        skill_dir.mkdir(parents=True, exist_ok=True)
+        content = "---\nname: claude-helper\ndescription: valid description\n---\n# Skill\n"
+        (skill_dir / "SKILL.md").write_text(content, encoding="utf-8")
+
+        valid, message = quick_validate.validate_skill(skill_dir)
+
+        self.assertFalse(valid)
+        self.assertEqual(message, "Skill names containing 'claude' or 'anthropic' are reserved")
+
+    def test_accepts_compatibility_metadata(self):
+        skill_dir = self.temp_dir / "compatibility-skill"
+        skill_dir.mkdir(parents=True, exist_ok=True)
+        content = "---\nname: compatibility-skill\ndescription: valid description\ncompatibility: Requires Python 3.11 and network access.\n---\n# Skill\n"
+        (skill_dir / "SKILL.md").write_text(content, encoding="utf-8")
+
+        valid, message = quick_validate.validate_skill(skill_dir)
+
+        self.assertTrue(valid, message)
+
+    def test_rejects_non_string_compatibility_metadata(self):
+        skill_dir = self.temp_dir / "non-string-compatibility-skill"
+        skill_dir.mkdir(parents=True, exist_ok=True)
+        content = "---\nname: non-string-compatibility-skill\ndescription: valid description\ncompatibility: 42\n---\n# Skill\n"
+        (skill_dir / "SKILL.md").write_text(content, encoding="utf-8")
+
+        valid, message = quick_validate.validate_skill(skill_dir)
+
+        self.assertFalse(valid)
+        self.assertEqual(message, "Compatibility must be a string, got int")
+
+    def test_rejects_overlong_compatibility_metadata(self):
+        skill_dir = self.temp_dir / "long-compatibility-skill"
+        skill_dir.mkdir(parents=True, exist_ok=True)
+        too_long = "x" * 501
+        content = f"---\nname: long-compatibility-skill\ndescription: valid description\ncompatibility: {too_long}\n---\n# Skill\n"
+        (skill_dir / "SKILL.md").write_text(content, encoding="utf-8")
+
+        valid, message = quick_validate.validate_skill(skill_dir)
+
+        self.assertFalse(valid)
+        self.assertIn("Compatibility is too long", message)
+
 
 if __name__ == "__main__":
     main()
